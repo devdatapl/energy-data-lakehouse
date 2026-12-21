@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: bronze
+    description: Raw SMARD chunks written by the Dagster asset `bronze/smard_observations`.
+    tables:
+      - name: smard_observations
+        config:
+          external_location: >-
+            read_parquet('{{ env_var('LAKEHOUSE_ROOT', '..') }}/data/lake/bronze/*/*.parquet', filename = true)

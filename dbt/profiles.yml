@@ -1,0 +1,7 @@
+energy_lakehouse:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LAKEHOUSE_ROOT', '..') }}/data/lake/warehouse.duckdb"
+      threads: 4

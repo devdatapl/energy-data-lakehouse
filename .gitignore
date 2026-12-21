@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+data/lake/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+.dagster/
+tmp*/

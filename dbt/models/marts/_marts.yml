@@ -1,0 +1,24 @@
+version: 2
+models:
+  - name: fct_hourly_energy
+    description: Hourly load, generation mix, residual load and day-ahead price for Germany.
+    columns:
+      - name: hour_utc
+        data_tests: [unique, not_null]
+      - name: load_mwh
+        data_tests:
+          - value_between: {arguments: {min_value: 25000, max_value: 90000}}
+      - name: price_eur_mwh
+        data_tests:
+          - value_between: {arguments: {min_value: -500, max_value: 4000}}  # EPEX harmonised limits
+      - name: renewable_share
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 1.5}}  # > 1 possible with exports
+  - name: agg_daily_energy
+    description: Daily aggregates for dashboards.
+    columns:
+      - name: date_local
+        data_tests: [unique, not_null]
+      - name: hours
+        data_tests:
+          - value_between: {arguments: {min_value: 1, max_value: 25}}  # 23/25 on DST days

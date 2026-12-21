@@ -1,0 +1,17 @@
+services:
+  dagster:
+    build: .
+    ports: ["3000:3000"]          # Dagster UI: lineage, runs, asset checks
+    environment:
+      SMARD_SOURCE: ${SMARD_SOURCE:-sample}
+    volumes: [lake:/app/data/lake]
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address", "0.0.0.0"]
+    ports: ["8501:8501"]
+    volumes: [lake:/app/data/lake]
+    depends_on: [dagster]
+
+volumes:
+  lake:
