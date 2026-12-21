@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - name: Unit + end-to-end tests (sample → bronze → dbt → forecast)
+        run: pytest -v
+      - name: dbt build on sample data (models + 15 data tests)
+        run: |
+          python -c "from energy_lakehouse.ingest import ingest; from energy_lakehouse.smard import SampleSource; from energy_lakehouse.config import SAMPLE; print(ingest(SampleSource(SAMPLE)))"
+          cd dbt && dbt build --profiles-dir .
+      - name: dbt docs (lineage site as artifact)
+        run: cd dbt && dbt docs generate --profiles-dir .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs
+          path: dbt/target/
+      - name: Dagster definitions load
+        run: dagster definitions validate -m energy_lakehouse.definitions
