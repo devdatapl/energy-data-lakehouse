@@ -19,7 +19,7 @@ from dagster import (
     asset_check,
     define_asset_job,
 )
-from dagster_dbt import DbtCliResource, DbtProject, dbt_assets
+from dagster_dbt import DbtCliResource, DbtProject, dbt_assets, get_asset_key_for_model
 
 from . import forecast
 from .config import BRONZE, DBT_DIR, ROOT, SAMPLE, WAREHOUSE
@@ -65,7 +65,9 @@ def dbt_models(context: AssetExecutionContext, dbt: DbtCliResource):
     yield from dbt.cli(["build"], context=context).stream()
 
 
-@asset(deps=[AssetKey(["fct_hourly_energy"])], group_name="ml", compute_kind="numpy")
+@asset(
+    deps=[get_asset_key_for_model([dbt_models], "fct_hourly_energy")], group_name="ml", compute_kind="numpy"
+)
 def price_forecast() -> MaterializeResult:
     """Backtest of the day-ahead price model vs. naive baselines; writes gold.forecast_metrics."""
     results = forecast.run(WAREHOUSE)

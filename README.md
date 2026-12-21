@@ -12,6 +12,10 @@ Ingestion to Parquet, transformations and data tests in **dbt + DuckDB**, orches
 
 ![Price model](docs/price_model.png)
 
+![Streamlit dashboard](docs/images/dashboard.png)
+
+*Dashboard on the gold layer, filled with the synthetic sample data.*
+
 ## What it shows
 
 | Area | Implementation |

@@ -28,5 +28,5 @@ jobs:
         with:
           name: dbt-docs
           path: dbt/target/
-      - name: Dagster definitions load
-        run: dagster definitions validate -m energy_lakehouse.definitions
+      - name: Full Dagster job from a clean checkout
+        run: make clean pipeline
